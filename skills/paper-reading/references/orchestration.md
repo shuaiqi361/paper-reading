@@ -14,7 +14,7 @@ Pattern from Anthropic's [multi-agent research system](https://www.anthropic.com
 
 After resolving the paper (Step 1) and gathering context (Step 2):
 
-1. **Dispatch Producer A and Producer B in parallel** — single message, two `Task` calls. Each prompt must be self-contained (the subagent has no conversation history): paper title, link/ID, output format expectations, lane scope, length cap, and an explicit "do not stray into the other lane" instruction.
+1. **Dispatch Producer A and Producer B in parallel** — single message, two `Task` calls. Each prompt must be self-contained (the subagent has no conversation history): paper title, link/ID, output format expectations, lane scope, length cap, an explicit "do not stray into the other lane" instruction, and the verbatim contents of `references/math-rendering.md` appended for math formatting.
 2. **When both return**, dispatch QC with both outputs verbatim + the source paper link/ID + this skill's output-template reference + a pointer back to the paper so QC can re-verify.
 3. **Act on QC feedback.** Critical issues → re-dispatch the relevant producer with QC's specific feedback, then loop QC once more. Important + Minor → log to a `<!-- QC notes -->` block at the tail of the artifact.
 4. **The lead writes the final file.** Do not let QC write directly — single point of control for path / git / hooks.
@@ -41,8 +41,7 @@ Output format: a single markdown chunk with these subsections (in this order):
 - "Experiments and results" — brief. Nuance the headline (key ablations, surprises, regimes
   where the method struggled).
 
-Math delimiters: inline $...$, multi-line $$ on its own line, $$ on closing line, blanks around.
-Inside math, use \lt and \gt (NOT < or >) for inequalities — GitHub's preprocessor breaks <i / >j.
+Math formatting: follow the rules in `references/math-rendering.md` (the lead will include its content with this prompt).
 
 Length cap: 1500–2200 words for this chunk.
 ```
@@ -79,7 +78,7 @@ Output format: a single markdown chunk with these subsections (in this order):
   hyperparameter deltas vs paper). Flag any paper↔code mismatches you find.
 - "Open questions and limitations" — 2–4 bullets.
 
-Math delimiters: same rules as Producer A.
+Math formatting: same rules as Producer A.
 
 Length cap: 1200–1800 words for this chunk.
 ```

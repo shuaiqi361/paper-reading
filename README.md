@@ -30,12 +30,12 @@ Under the hood, every reading is produced by a three-agent workflow: Producer A 
 ```bash
 # Project-scoped (recommended): drop the skill into your repo
 mkdir -p .claude/skills
-git clone https://github.com/YOUR_FORK/claude-skill-paper-reading .claude/skills/_paper-reading-source
+git clone https://github.com/shuaiqi361/paper-reading .claude/skills/_paper-reading-source
 ln -s _paper-reading-source/skills/paper-reading .claude/skills/paper-reading
 
 # Or user-scoped (any project): install into your home directory
 mkdir -p ~/.claude/skills
-git clone https://github.com/YOUR_FORK/claude-skill-paper-reading ~/.claude/skills/_paper-reading-source
+git clone https://github.com/shuaiqi361/paper-reading ~/.claude/skills/_paper-reading-source
 ln -s _paper-reading-source/skills/paper-reading ~/.claude/skills/paper-reading
 ```
 
@@ -71,11 +71,11 @@ The skill itself stays generic; your `CLAUDE.md` carries the personal layer. If 
 ## Repo layout
 
 ```
-claude-skill-paper-reading/
+paper-reading/
 ├── README.md
 ├── LICENSE                     # MIT
 ├── CHANGELOG.md
-├── VERSION                     # 1.0.0
+├── VERSION                     # 1.0.1
 ├── skills/
 │   └── paper-reading/
 │       ├── SKILL.md            # the entry point

@@ -2,6 +2,14 @@
 
 All notable changes to this skill will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-04-24
+
+### Changed
+
+- Elevated "Don't silently degrade" to a top-level guiding principle in `SKILL.md` (alongside Feynman and Pareto) for visibility; removed the standalone trailing section.
+- Surfaced the Pareto callout icon set (🎯 / 🔧 / 📎 / ⚠️ / 🔕) in the `SKILL.md` output structure so it's visible without reading `references/output-template.md`.
+- Consolidated math-rendering rules: `references/orchestration.md` no longer duplicates a partial subset of the rules. Producer prompts now point to `references/math-rendering.md`, and the lead prepends its verbatim contents when dispatching producer subagents. Prevents drift from the designated source of truth.
+
 ## [1.0.0] — 2026-04-24
 
 ### Added
