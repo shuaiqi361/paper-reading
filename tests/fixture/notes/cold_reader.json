@@ -1,0 +1,12 @@
+{
+  "reader": "subagent",
+  "answers": {
+    "problem": "Estimating how a camera moved between two photos is slow because every pixel is compared with every other pixel, and cost grows with the square of image size.",
+    "method": "Encode both photos into coarse grids. Pick a few hundred spread-out cells and match only those. Let every other cell borrow a learned weighted answer from nearby solved cells.",
+    "takeaways_new": "Yes: the fixed per-dataset point budget is never ablated, so the speedup may not transfer to scenes with different detail."
+  },
+  "findings": [
+    {"kind": "unexplained_term", "item": "Sintel", "resolution": "kept: a benchmark name used once as a label; the sentence reads without it"},
+    {"kind": "uncheckable_number", "item": "one eighth of the input resolution", "resolution": "fixed: worded without a figure that needs a chip"}
+  ]
+}

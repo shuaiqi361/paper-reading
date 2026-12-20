@@ -13,12 +13,16 @@ the two checks that catch the failures that matter most, so skipping them is
 a real loss, not a formality.
 
 FAIL = fix it.  WARN = look, then fix or justify in one line.
-Stdlib only. Exit 1 if any FAIL.
+Stdlib only, Python 3.9+. Exit 2 if any FAIL, 1 on a usage error, 0 otherwise.
+finish_report.py calls audit() with both ledgers — normally you run that, not this.
 """
 import re, sys, os
 
 REQUIRED = ["intuition", "tldr", "vocab", "what-matters", "diagram",
             "method", "results", "takeaways", "provenance"]
+# reader order (report-scaffold.md); #code is optional and sits before #takeaways
+ORDER = ["intuition", "tldr", "what-matters", "diagram", "method", "results",
+         "code", "takeaways", "vocab", "provenance"]
 PROSE_SKIP = {"provenance"}
 
 BANNED = ["leverage", "leverages", "leveraging", "novel", "seminal", "paradigm",
@@ -57,7 +61,7 @@ def strip_svg(s):      return re.sub(r"<svg\b.*?</svg>", " ", s, flags=re.S | re
 
 def strip_tags(s):
     s = re.sub(r"<[^>]+>", " ", s)
-    for a, b in [("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), (" ", " "),
+    for a, b in [("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&nbsp;", " "), ("\u00a0", " "),
                  ("&times;", "x"), ("&middot;", "-"), ("&mdash;", "-")]:
         s = s.replace(a, b)
     return re.sub(r"\s+", " ", s).strip()
@@ -147,7 +151,9 @@ def scan_numbers(sid, html, out):
         out[sid] = sorted(set(hits))[:12]
 
 
-def main(path, terms_path=None, claims_path=None):
+def audit(path, terms_path=None, claims_path=None):
+    """Return (fails, warns, infos) for one built report. Safe to call repeatedly."""
+    del fails[:], warns[:], infos[:]
     raw = strip_style(open(path, encoding="utf-8").read())
     clean = strip_comments(raw)                      # comments gone BEFORE counting anything
     secs, stray = split_sections(clean)
@@ -227,6 +233,22 @@ def main(path, terms_path=None, claims_path=None):
     for name, tid in term_ids.items():
         if f"#{tid}" not in body_minus_vocab:
             WARN(f'vocabulary entry "{name}" is never linked from the body — link its first use')
+
+    # ---------- reader order ----------
+    present = [s for s in ORDER if f'id="{s}"' in clean]
+    pos = [clean.find(f'id="{s}"') for s in present]
+    if pos != sorted(pos):
+        actual = [s for _, s in sorted(zip(pos, present))]
+        WARN("sections are not in reader order — expected " + " > ".join(present) +
+             ", found " + " > ".join(actual) + " (references/report-scaffold.md)")
+
+    # ---------- provenance footer ----------
+    prov = secs.get("provenance", "")
+    if prov and not re.search(r'href=["\']https?://', prov):
+        WARN("#provenance has no link to the paper")
+    if prov and not any(t.lower() in prov.lower() for t in TIERS):
+        WARN("#provenance does not state the code access tier (Reviewed / Inferred from paper "
+             "/ User-provided / Not accessed)")
 
     # ---------- the shelf sits at the END ----------
     vocab_at, method_at = clean.find('id="vocab"'), clean.find('id="method"')
@@ -449,8 +471,10 @@ def main(path, terms_path=None, claims_path=None):
         FAIL("no .worked example block — trace one concrete input through the method. If the "
              'method genuinely cannot be traced, say why in a <div class="worked" '
              'data-no-worked-example="reason"> block.')
+    return list(fails), list(warns), list(infos)
 
-    # ---------- report ----------
+
+def print_report(path, fails, warns, infos):
     w = max(len(os.path.basename(path)) + 14, 52)
     print("=" * w)
     print(f"  audit: {os.path.basename(path)}")
@@ -460,9 +484,14 @@ def main(path, terms_path=None, claims_path=None):
     for m in infos: print(f"ok    {m}")
     print("-" * w)
     print(f"{len(fails)} fail - {len(warns)} warn")
-    if fails:
-        print("\nFix every FAIL and re-run. Then do the cold-reader audit (Step 6).")
-    return 1 if fails else 0
+
+
+def main(path, terms_path=None, claims_path=None):
+    f, w, i = audit(path, terms_path, claims_path)
+    print_report(path, f, w, i)
+    if f:
+        print("\nFix every FAIL in notes/content.html and re-run.")
+    return 2 if f else 0
 
 
 if __name__ == "__main__":
@@ -482,5 +511,5 @@ if __name__ == "__main__":
         i += 1
     if not pos:
         print(__doc__)
-        sys.exit(2)
+        sys.exit(1)
     sys.exit(main(pos[0], opts.get("terms"), opts.get("claims")))

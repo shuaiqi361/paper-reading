@@ -1,0 +1,184 @@
+<header>
+  <h1>PAF-Net: Sparse Anchor Propagation for Two-View Motion</h1>
+  <p class="tags">A. Author, B. Author · Fictional Venue 2026 · Example Lab ·
+     <a href="https://example.org/pafnet">paper</a> · <a href="https://example.org/pafnet-code">code</a></p>
+  <p class="tags">Test fixture: this paper does not exist. It is the running example the skill's own references use.</p>
+</header>
+
+<section id="intuition" class="lead">
+  <h2>The problem, in plain terms</h2>
+
+  <div class="nutshell">
+    <span class="lbl">The whole thing in two sentences</span>
+    <p>Working out how a camera moved between two photos is slow because every pixel of one photo is compared against every pixel of the other.</p>
+    <p>This paper solves the match properly for a few hundred well-spread points and lets every other pixel copy the answer from its nearest solved point.</p>
+  </div>
+
+  <div class="beat">
+    <h3>Background</h3>
+    <p>Robots, phone cameras and video editors all need to know how each pixel moved between two frames. The standard way to get that is to score every possible match and keep the best one per pixel.</p>
+  </div>
+
+  <div class="beat">
+    <h3>What went wrong</h3>
+    <p>Scoring every possible match grows with the square of the image size. Doubling the resolution makes the matching step four times slower and four times hungrier for memory, so high-resolution video was processed at reduced size and lost fine detail.</p>
+  </div>
+
+  <div class="beat">
+    <h3>What a fix would need</h3>
+    <p>Either make each comparison cheaper, or make far fewer comparisons. Cheaper comparisons still pay the square; fewer comparisons only work if the pixels you skip can recover their answer from the ones you did not skip.</p>
+  </div>
+
+  <div class="beat">
+    <h3>What they did, and why it works</h3>
+    <p>They pick a few hundred points spread across the image, match only those carefully, and fill in everything else from the nearest picked point. It works because neighbouring pixels on the same surface almost always move together.</p>
+  </div>
+
+  <div class="analogy">
+    <span class="lbl">By analogy</span>
+    <p>Surveying a field by measuring the height at a few hundred stakes and assuming the ground between stakes is smooth, instead of measuring every square centimetre.</p>
+    <p class="breaks"><strong>Where it breaks down:</strong> a field has no cliffs, but images do. Where one object passes in front of another, the nearest stake can sit on the wrong object, and copying its answer is simply wrong.</p>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Before and after">
+      <defs><style>
+        .bx{fill:var(--box);stroke:var(--box-ln);stroke-width:1.5;rx:7}
+        .hi{fill:var(--hi);stroke:var(--hi-ln);stroke-width:2.5;rx:7}
+        .lb{fill:var(--fg);font:12.5px sans-serif;text-anchor:middle}
+        .ttl{fill:var(--muted);font:600 11px sans-serif;letter-spacing:.8px}
+      </style></defs>
+      <text class="ttl" x="10" y="28">BEFORE — every pair compared</text>
+      <rect class="bx" x="10" y="40" width="96" height="42"/><text class="lb" x="58" y="66">Photo A</text>
+      <rect class="bx" x="140" y="40" width="200" height="42"/><text class="lb" x="240" y="66">Compare all pairs</text>
+      <rect class="bx" x="374" y="40" width="96" height="42"/><text class="lb" x="422" y="66">Motion</text>
+      <text class="ttl" x="10" y="130">AFTER — solve a few, copy the rest</text>
+      <rect class="bx" x="10" y="142" width="96" height="42"/><text class="lb" x="58" y="168">Photo A</text>
+      <rect class="hi" x="140" y="142" width="96" height="42"/><text class="lb" x="188" y="168">Few points</text>
+      <rect class="bx" x="252" y="142" width="88" height="42"/><text class="lb" x="296" y="168">Copy nearby</text>
+      <rect class="bx" x="374" y="142" width="96" height="42"/><text class="lb" x="422" y="168">Motion</text>
+    </svg>
+    <figcaption>The problem: the old pipeline compares everything; the new one solves a few points and copies. Redrawn from the paper's Fig. 1.</figcaption>
+  </figure>
+</section>
+
+<section id="tldr">
+  <h2>In the paper's own words</h2>
+  <p>The paper replaces the dense <a class="term-ref" href="#g-cost-volume">cost volume</a> (a table scoring every pixel against every candidate shift) with a sparse set of solved points and a learned copy step. Against the dense all-pairs baseline on Sintel it reports an <a class="term-ref" href="#g-epe">end-point error</a> (the average distance between predicted and true motion, in pixels) of <span class="num">1.92<span class="src" title="Table 2, row 4">Tbl 2</span></span> versus <span class="num">2.31<span class="src" title="Table 2, row 1">Tbl 2</span></span>, while running <span class="num">3.2×<span class="src" title="§5.1, para 2">§5.1</span></span> faster.</p>
+</section>
+
+<section id="what-matters">
+  <h2>What matters, what doesn't</h2>
+  <ul>
+    <li>🎯 The split into "solve a few, copy the rest" is the whole idea; everything else is engineering around it.</li>
+    <li>🔧 The copy step is learned, so it can refuse to copy across object edges, which is where the analogy breaks.</li>
+    <li>📎 The training schedule and augmentation recipe are standard and can be skimmed.</li>
+    <li>⚠️ The comparison is against a dense baseline from before learned refinement became common.</li>
+  </ul>
+</section>
+
+<section id="diagram">
+  <h2>How it works, at a glance</h2>
+  <figure>
+    <svg viewBox="0 0 720 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Method pipeline">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+          <polygon points="0 0, 9 3.5, 0 7" fill="var(--box-ln)"/>
+        </marker>
+        <style>
+          .bx{fill:var(--box);stroke:var(--box-ln);stroke-width:1.5;rx:8}
+          .hi{fill:var(--hi);stroke:var(--hi-ln);stroke-width:2.5}
+          .lb{fill:var(--fg);font:13px sans-serif;text-anchor:middle}
+          .ln{stroke:var(--box-ln);stroke-width:1.5;marker-end:url(#ar)}
+        </style>
+      </defs>
+      <rect class="bx" x="10" y="48" width="120" height="48"/><text class="lb" x="70" y="77">Two photos</text>
+      <line class="ln" x1="134" y1="72" x2="172" y2="72"/>
+      <rect class="bx" x="176" y="48" width="120" height="48"/><text class="lb" x="236" y="77">Encoder</text>
+      <line class="ln" x1="300" y1="72" x2="338" y2="72"/>
+      <rect class="bx hi" x="342" y="40" width="140" height="64"/><text class="lb" x="412" y="66">Pick + solve</text>
+      <line class="ln" x1="486" y1="72" x2="524" y2="72"/>
+      <rect class="bx" x="528" y="48" width="120" height="48"/><text class="lb" x="588" y="77">Propagate</text>
+    </svg>
+    <figcaption>The method: encode both photos, pick and solve a few points (the contribution, highlighted), then propagate. Simplified from the paper's Fig. 2.</figcaption>
+  </figure>
+</section>
+
+<section id="method">
+  <h2>The method</h2>
+
+  <h3>Step 1 — Encode both photos</h3>
+  <p class="gist">Shrink each photo into a coarser grid of descriptive numbers that are easier to compare than raw colours.</p>
+  <p>A standard convolutional encoder turns each image into a <a class="term-ref" href="#g-feature-grid">feature grid</a> (a coarse grid where each cell holds a vector describing its patch) at one eighth of the input resolution. Nothing here is new; it is the same encoder the baseline uses.</p>
+
+  <h3>Step 2 — Pick the points worth solving</h3>
+  <p class="gist">Choose a few hundred cells spread out so that every unchosen cell has a chosen one nearby.</p>
+  <p>The selection runs <a class="term-ref" href="#g-fps">farthest-point sampling</a> (repeatedly pick the cell farthest from everything already picked) over the grid until <span class="num">300<span class="src" title="§3.2, para 3">§3.2</span></span> points are chosen. Spreading them out matters more than choosing the most distinctive cells, because the copy step can only reach so far.</p>
+
+  <h3>Step 3 — Solve and copy</h3>
+  <p class="gist">Match only the chosen points against the other photo, then let every other cell borrow a weighted answer from its chosen neighbours.</p>
+  <p>Each chosen point is matched against the second image over a local window, which is far cheaper than the full table. The <a class="term-ref" href="#g-apf">anchor-propagation field</a> — the authors' name for a learned weighting that decides how much each cell trusts each nearby solved point — then fills the rest. Because the weights are learned, a cell on one object can learn to ignore a solved point sitting on a different object.</p>
+
+  <div class="worked">
+    <h4>Worked example (illustrative sizes)</h4>
+    <p>One 1024×768 photo pair enters. The encoder produces a 128×96 grid, 12,288 cells. 300 cells are chosen and matched; the remaining 11,988 cells each blend the answers of their 4 nearest chosen points.</p>
+  </div>
+</section>
+
+<section id="results">
+  <h2>Results</h2>
+  <table>
+    <tr><th>Method</th><th>End-point error (px)</th><th>Runtime per pair</th><th>Source</th></tr>
+    <tr><td>Dense all-pairs baseline</td><td>2.31</td><td>131 ms</td><td>Table 2, Table 3</td></tr>
+    <tr><td>PAF-Net</td><td>1.92</td><td>41 ms</td><td>Table 2, Table 3</td></tr>
+  </table>
+  <p>The accuracy gain is the surprising part: the authors attribute it to the learned copy step smoothing noisy matches in flat regions, but they do not ablate that claim separately.</p>
+</section>
+
+<section id="code">
+  <h2>Code</h2>
+  <p><span class="tier">Inferred from paper</span> The repository link was listed but returned no files when checked. The description above comes from the paper's method section only, so any mismatch between paper and code is unknown.</p>
+</section>
+
+<section id="takeaways" class="callout">
+  <h2>Takeaways</h2>
+
+  <h3>Where this transfers</h3>
+  <p>The reusable part is the two-stage split, not the motion application: anywhere you fill a dense grid whose neighbouring cells are strongly correlated, you can solve a spread-out subset exactly and learn how the rest should borrow. Depth estimation and image upsampling have the same shape. No related project was found in the user's workspace.</p>
+
+  <h3>Limits</h3>
+  <ul>
+    <li><span class="who" data-who="paper">paper</span>Thin structures such as poles and wires can fall between chosen points and get the background's motion; the paper shows this failure in its supplementary figures.</li>
+    <li><span class="who" data-who="paper">paper</span>Very large motions exceed the local matching window around each chosen point.</li>
+    <li><span class="who" data-who="ours">our read</span>The number of chosen points is fixed per dataset and never varied in the ablations, so the <span class="num">3.2×<span class="src" title="§5.1">§5.1</span></span> speedup may not survive scenes with very different amounts of detail.</li>
+  </ul>
+
+  <h3>Still open</h3>
+  <ul>
+    <li>Whether the point selection could itself be learned, rather than spread geometrically.</li>
+    <li>Whether the accuracy gain comes from the copy step or from the different training schedule; the paper changes both at once.</li>
+  </ul>
+</section>
+
+<section id="vocab">
+  <h2>Vocabulary &amp; background</h2>
+  <p class="prereq">You need to know that motion between two frames is usually stored as one small arrow per pixel, and that learned methods compare image patches through feature vectors rather than raw colours.</p>
+  <dl>
+    <dt id="g-cost-volume">Cost volume</dt>
+    <dd>A 3-D table holding, for every pixel and every candidate shift, a score for how well that pixel matches under that shift.</dd>
+    <dd class="where">Paper: §3.1.</dd>
+    <dt id="g-feature-grid">Feature grid</dt>
+    <dd>The encoder's output: a coarse grid where each cell holds a vector describing the patch it covers.</dd>
+    <dt id="g-fps">Farthest-point sampling</dt>
+    <dd>A greedy procedure that repeatedly adds the candidate farthest from all already-chosen ones, giving an even spread.</dd>
+    <dt id="g-apf">Anchor-propagation field <span class="coined">authors' term</span></dt>
+    <dd>The learned weighting that lets each unsolved cell borrow answers from nearby solved points.</dd>
+    <dt id="g-epe">End-point error</dt>
+    <dd>Average Euclidean distance between the predicted and true motion vectors, in pixels. Lower is better.</dd>
+  </dl>
+</section>
+
+<section id="provenance">
+  <h2>Sources &amp; provenance</h2>
+  <p>Paper: <a href="https://example.org/pafnet">example.org/pafnet</a>. Code: <a href="https://example.org/pafnet-code">example.org/pafnet-code</a> (Inferred from paper; repository empty when checked). Read: abstract, §1, §3 in full, §5, Tables 2 and 3. Not read: appendix. The method steps are reordered by dependency rather than the paper's section order.</p>
+</section>

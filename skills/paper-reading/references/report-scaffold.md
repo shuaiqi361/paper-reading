@@ -1,15 +1,8 @@
-# Report scaffold (read at Step 6, before writing)
+# Report scaffold (read at Step 5, before writing)
 
-You write **one content file** — a `<header>` and the `<section>`s, nothing else. The builder
-supplies the doctype, head, stylesheet and `<main>`:
-
-```bash
-python3 <skill-dir>/scripts/build_report.py notes/content.html \
-        -o <out-dir>/<short_name>.html
-```
-
-Never retype the stylesheet or the page shell. That boilerplate is identical for every paper
-and the script refuses a fragment that contains it, which is how you'll know if you slipped.
+You write **one content file**, `notes/content.html` — a `<header>` and the `<section>`s,
+nothing else. `scripts/finish_report.py` supplies the doctype, head, stylesheet and `<main>`,
+and refuses a fragment that contains any of them.
 
 ---
 
@@ -145,7 +138,27 @@ outside the subfield it is often the thing that makes the paper click.
 
 Every `<dt>` needs an `id`, and the first body use gets a link **and** a gloss, as above.
 
-### A method step, and a number that carries its source
+### Numbers and uncertainty
+
+Every *measurement* in prose carries a chip naming a specific location — `Table 2`, `§4.3`,
+`Fig 5 caption`, `repo: train.py:88`, never "the paper" — and its value must be in
+`notes/claims.md`:
+
+```html
+<span class="num">47.3 dB<span class="src" title="Table 2, row 4">Tbl 2</span></span>
+```
+
+No chip needed for: numbers inside `<code>`/`<pre>`, a table with a `Source` column, and a
+`.worked` block whose heading says its sizes are illustrative. Wrap an inferred or
+unconfirmed claim in `<span class="unsure" title="why">…</span>`; banner a whole unverified
+section with `<div class="unclear-banner">`. Flag uncertain claims rather than deleting them —
+unless one would actively mislead, in which case omit it and invent nothing in its place.
+
+`#provenance` names the paper and code links, which sections and tables you actually read,
+the code access tier (*Reviewed* / *Inferred from paper* / *User-provided* / *Not accessed*),
+and whether anything came from search snippets rather than the paper.
+
+### A method step
 
 ```html
 <h3>Step 2 — Selecting the anchors</h3>
@@ -169,7 +182,7 @@ sentence gives them something to hold while they read it.
 
   <h3>Where this transfers</h3>
   <p>What specifically is reusable — usually the mechanism, not the application — and then
-     where it would land in the reader's own work, if Step 5 found something real.</p>
+     where it would land in the reader's own work, if notes/relevance.md found something real.</p>
 
   <h3>Limits</h3>
   <ul>

@@ -2,6 +2,21 @@
 
 All notable changes to this skill will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] — 2026-12-19
+
+### Changed
+
+- **`SKILL.md` cut from 245 lines / 25.2k chars to ~70 lines / ~7k chars.** It keeps what decides how to do the work (reader, six principles, length, workflow); the detail moved to references loaded at the step that needs it: `references/sources.md` (local files, resolving, the three extraction prompts, fetch fallbacks), `references/writing.md` (examples and judgment the auditor cannot check), `references/cold-reader.md`. Rules the auditor already enforces (flourish-word list, chip exemptions, beat/nutshell counts) and the "What NOT to do" list that repeated the principles were removed from `SKILL.md`.
+- Description is domain-agnostic, adds DOI/PDF inputs, and says when not to use the skill.
+- `audit_report.py` exits **2** on any FAIL (was 1), 1 on a usage error; adds a section-order WARN and a provenance WARN (no paper link / no code tier); `&nbsp;` is now decoded (the replacement was a no-op).
+- `build_report.py` exits 2 on a problem and exposes `build()`; `audit_report.py` exposes a re-entrant `audit()`.
+
+### Added
+
+- `scripts/finish_report.py` — one command for Step 6: checks the ledgers exist, builds, audits with both ledgers, and with `--final` requires `notes/cold_reader.json` with every cold-reader finding resolved (and verifies that "fixed" terms and numbers really are). Writes `notes/run.json`. Exit 0 / 2.
+- `tests/` — a complete fixture run (fictional paper) and `tests/test_pipeline.py`, 13 pass/fail cases.
+- `extras/claude-code/` — optional Stop hook and `permissions.deny` rules for Claude Code.
+
 ## [2.0.0] — 2026-12-19
 
 ### Changed — breaking

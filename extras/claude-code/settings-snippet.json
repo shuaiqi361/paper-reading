@@ -1,0 +1,22 @@
+{
+  "_comment": "Optional Claude Code wiring for the paper-reading skill. Copy hooks/paper-reading-check.py to ~/.claude/hooks/ and merge this into ~/.claude/settings.json by hand; set PAPER_READING_SKILL_DIR if the skill is not at ~/.claude/skills/paper-reading. Claude.ai has no hooks or deny rules: there the skill's own finish_report.py (exit 2 on FAIL) is the check.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$HOME/.claude/hooks/paper-reading-check.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(~/.claude/skills/paper-reading/scripts/**)",
+      "Read(~/.claude/skills/paper-reading/assets/**)"
+    ]
+  }
+}

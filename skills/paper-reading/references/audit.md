@@ -20,11 +20,11 @@ Findings with **no** hatch, because each is the thing a complaint was about:
 - fewer than two rendered visuals, or no visual before `#tldr`;
 - a missing part of `#takeaways`, or no limit tagged `data-who="ours"`;
 - `#vocab` placed before `#method` — the shelf goes at the end;
-- fewer than four `.beat` blocks, a missing `.nutshell`, or a `#method` step with no `.gist`.
+- fewer than four `.beat` blocks, a missing `.nutshell`, or a `#method` step with no `.gist`;
+- (from `finish_report.py`) a missing or empty `notes/claims.md`, `notes/terms.md` or
+  `notes/relevance.md`; with `--final`, an incomplete or unresolved `notes/cold_reader.json`.
 
-The last two are new and account for most first-run failures on a report written from memory
-of the old scaffold. They are structural on purpose: each one is a place where an accurate
-report can still fail to teach, and prose advice alone did not reliably prevent it.
+Each is a place where an accurate report can still fail to teach.
 
 Two checks surprise people, so know them in advance. An element whose *entire* content is an
 ellipsis is treated as an unfilled placeholder (an ellipsis inside a sentence is fine). And

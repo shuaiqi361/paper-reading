@@ -4,7 +4,7 @@ A Claude Code skill that turns a research paper into a teaching-grade deep readi
 
 ## What you get
 
-Hand the skill a paper (link, arXiv ID, or title) and you get back **one self-contained HTML file** — inline CSS and inline SVG, no external assets — with:
+Hand the skill a paper (link, arXiv ID, DOI, title, or PDF) and you get back **one self-contained HTML file** — inline CSS and inline SVG, no external assets — with:
 
 - **A two-sentence nutshell** — zero jargon: the broken thing and the fix, in words you could repeat to a colleague.
 - **Intuition in four beats** — background → what went wrong → what a fix would need → what they did and why it works. No term the authors coined may appear here.
@@ -20,12 +20,14 @@ Target: 900–1,500 words of explanatory prose.
 
 Most paper-summary tools give you a recap. This one is a *teaching document* written for a competent engineer outside the subfield, ordered for a learner rather than for peer review: payoff first, background only where the next paragraph needs it.
 
-Two checks run before delivery:
+Two checks run before delivery, both through one command (`scripts/finish_report.py`, exit 2 on any failure):
 
-1. **A machine audit** (`scripts/audit_report.py`) — required sections, jargon leaking into the intuition, numbers missing from the claims ledger, vague source chips, flourish words, word count.
-2. **A cold-reader audit** — a subagent that sees only the HTML (never the paper) must be able to say what problem it solves, describe the method in three sentences, and find no unexplained term or uncheckable number.
+1. **A machine audit** (`scripts/audit_report.py`) — required sections in reader order, jargon leaking into the intuition, numbers missing from the claims ledger, vague source chips, flourish words, word count.
+2. **A cold-reader audit** — a subagent that sees only the HTML (never the paper) must be able to say what problem it solves, describe the method in three sentences, and find no unexplained term or uncheckable number. Its verdict is saved as `notes/cold_reader.json`; `finish_report.py --final` refuses to pass until every finding has a resolution, and checks that findings marked fixed really are.
 
 The HTML shell and stylesheet are owned by `scripts/build_report.py`, so a run writes only the content.
+
+**Optional for Claude Code:** `extras/claude-code/` has a Stop hook that keeps a session from ending while a run in the working directory has not passed `--final`, plus `permissions.deny` rules that keep the bundled scripts and stylesheet out of context. Neither is installed by default; Claude.ai has no hooks, so there the script is the check.
 
 ## Install
 
@@ -76,18 +78,24 @@ paper-reading/
 ├── README.md
 ├── LICENSE                     # MIT
 ├── CHANGELOG.md
-├── VERSION                     # 2.0.0
+├── VERSION                     # 2.1.0
 ├── skills/
 │   └── paper-reading/
-│       ├── SKILL.md            # the entry point
+│       ├── SKILL.md            # the entry point: principles + workflow
 │       ├── assets/report.css   # the report stylesheet (inlined by the builder)
 │       ├── references/
-│       │   ├── report-scaffold.md # section order + the pieces that carry the report
+│       │   ├── sources.md         # local files, resolving, extraction prompts, fetch fallbacks
+│       │   ├── writing.md         # how each part of the report teaches, with examples
+│       │   ├── report-scaffold.md # section order, HTML for the checked pieces, chip format
 │       │   ├── svg-patterns.md    # visual-form picker + inline SVG patterns
+│       │   ├── cold-reader.md     # cold-reader prompt + verdict format
 │       │   └── audit.md           # auditor escape hatches
 │       └── scripts/
+│           ├── finish_report.py   # one command: build + audit + ledgers + cold-reader verdict
 │           ├── build_report.py    # wraps content in the HTML shell
 │           └── audit_report.py    # the validator
+├── extras/claude-code/         # optional Stop hook + deny rules (not part of the skill)
+├── tests/                      # fixture run + end-to-end tests: python3 tests/test_pipeline.py
 └── examples/
     └── v1/                     # a reading produced by v1.x (Markdown format)
 ```
