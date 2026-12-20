@@ -2,6 +2,26 @@
 
 All notable changes to this skill will be documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-12-19
+
+### Changed — breaking
+
+- **Output is a single self-contained HTML report**, not Markdown. `scripts/build_report.py` wraps a content fragment in the shell and inlines `assets/report.css`, so the stylesheet is never retyped.
+- **Single-agent workflow with two audits** replaces the 3-agent Producer A / Producer B / QC orchestration: a machine audit (`scripts/audit_report.py`, cross-checking `notes/claims.md` and `notes/terms.md`) and a cold-reader subagent that sees only the HTML.
+- **Order for the reader, not the paper.** Nutshell → four-beat intuition → claim → what matters → method → results → takeaways; definitions move to a shelf at the end, reached from inline glosses.
+- **Three aimed extractions** of the paper (framing, method, numbers) replace whole-paper ingestion; the numbers extraction becomes the claims ledger.
+- **Takeaways require judgment**: where the mechanism transfers, ≥3 limits with at least one the paper does not admit (tagged paper / ours), and open questions.
+- Runs on Claude.ai (`/mnt/user-data/`, `present_files`) as well as Claude Code.
+
+### Removed
+
+- `references/orchestration.md`, `references/output-template.md`, `references/math-rendering.md`, `references/edge-cases.md` — superseded by `references/report-scaffold.md`, `references/svg-patterns.md`, `references/audit.md` and the two scripts. Edge cases now live in `SKILL.md`.
+- The v1 example moves to `examples/v1/`.
+
+### Fixed
+
+- Frontmatter `version` lives under `metadata:` — the skill validator (and Claude.ai upload) rejects unknown top-level keys.
+
 ## [1.0.1] — 2026-04-24
 
 ### Changed

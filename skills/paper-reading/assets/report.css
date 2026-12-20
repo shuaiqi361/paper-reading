@@ -1,0 +1,142 @@
+/* paper-reading report stylesheet — injected by scripts/build_report.py.
+   Do not copy this into the content file; the builder inlines it. */
+
+:root{
+  --bg:#fdfdfc; --fg:#1c1b1a; --muted:#6b6a67; --rule:#e3e1dd;
+  --card:#f6f5f3; --accent:#2f6f4f; --accent-soft:#e6f0ea;
+  --warn-bg:#fff6e0; --warn-ln:#d79c23; --alert-bg:#fdecec; --alert-ln:#c94a43;
+  --box:#eef1f4; --box-ln:#b9c2cb; --hi:#dff0e6; --hi-ln:#2f6f4f;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1a1a19; --fg:#e8e6e3; --muted:#a09d99; --rule:#333230;
+    --card:#232322; --accent:#7fc4a0; --accent-soft:#1e2f26;
+    --warn-bg:#352c16; --warn-ln:#b08628; --alert-bg:#3a2321; --alert-ln:#c9635c;
+    --box:#2a2b2d; --box-ln:#4a4d51; --hi:#1e3328; --hi-ln:#7fc4a0;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1a1a19; --fg:#e8e6e3; --muted:#a09d99; --rule:#333230;
+  --card:#232322; --accent:#7fc4a0; --accent-soft:#1e2f26;
+  --warn-bg:#352c16; --warn-ln:#b08628; --alert-bg:#3a2321; --alert-ln:#c9635c;
+  --box:#2a2b2d; --box-ln:#4a4d51; --hi:#1e3328; --hi-ln:#7fc4a0;
+}
+
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); margin:0;
+  font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:0 16px;
+}
+main{max-width:760px;margin:0 auto;padding:40px 0 80px}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4em}
+h2{font-size:1.25rem;margin:2.4em 0 .6em;padding-bottom:.3em;border-bottom:1px solid var(--rule)}
+h3{font-size:1.02rem;margin:1.6em 0 .4em}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+code,kbd{font-family:var(--mono);font-size:.88em;background:var(--card);padding:1px 5px;border-radius:4px}
+pre{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px;overflow-x:auto;font-family:var(--mono);font-size:.86rem;line-height:1.5}
+header p{color:var(--muted);font-size:.92rem;margin:.2em 0}
+
+/* --- callout cards --- */
+.callout{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:4px 20px 16px;margin:1.6em 0}
+.callout h2{border:none;margin-top:1em}
+.lead{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:4px 20px 14px;margin:1.6em 0}
+.lead h2{border:none}
+
+/* --- NUTSHELL: the two sentences someone can repeat after one read --- */
+.nutshell{
+  font-size:1.12rem;line-height:1.55;font-weight:500;
+  border-left:4px solid var(--accent);background:var(--bg);
+  padding:14px 18px;margin:0 0 1.4em;border-radius:0 8px 8px 0;
+}
+.nutshell p{margin:0 0 .5em}
+.nutshell p:last-child{margin:0}
+.nutshell .lbl{display:block;font-size:.7rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.9px;color:var(--accent);margin-bottom:.5em}
+
+/* --- BEATS: the named moves of the opening section --- */
+.beat{margin:1.3em 0}
+.beat > h3{
+  font-size:.74rem;font-weight:650;text-transform:uppercase;letter-spacing:1px;
+  color:var(--accent);margin:0 0 .35em;
+}
+
+/* --- GIST: plain words before the precise version --- */
+.gist{
+  font-size:1.03rem;color:var(--fg);border-left:3px solid var(--box-ln);
+  padding-left:14px;margin:0 0 .9em;
+}
+.gist::before{
+  content:"In plain words";display:block;font-size:.66rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.9px;color:var(--muted);margin-bottom:.25em;
+}
+
+/* --- ANALOGY, with its own breaking point --- */
+.analogy{
+  background:var(--box);border:1px dashed var(--box-ln);border-radius:9px;
+  padding:12px 16px;margin:1.4em 0;font-size:.97rem;
+}
+.analogy .lbl{font-size:.68rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.9px;color:var(--muted);display:block;margin-bottom:.4em}
+.analogy p{margin:0 0 .6em}
+.analogy p:last-child{margin:0}
+.analogy .breaks{color:var(--muted);font-size:.92rem;border-top:1px solid var(--box-ln);padding-top:.55em}
+
+/* --- NUMBERS: every figure in the report carries a visible source --- */
+.num{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.num .src{
+  font-weight:400;font-size:.68em;vertical-align:.45em;margin-left:2px;
+  color:var(--accent);background:var(--accent-soft);
+  padding:1px 4px;border-radius:3px;cursor:help;letter-spacing:.2px;
+}
+
+/* --- VOCABULARY --- */
+#vocab dl{margin:0}
+#vocab dt{font-weight:650;margin:1.3em 0 .2em;color:var(--fg)}
+#vocab dt .coined{font-size:.66em;font-weight:500;text-transform:uppercase;letter-spacing:.6px;
+  color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:1px 5px;margin-left:8px;vertical-align:2px}
+#vocab dd{margin:0 0 .2em;padding-left:0}
+#vocab dd.plain{color:var(--muted);font-style:italic}
+#vocab dd.where{font-size:.85rem;color:var(--muted)}
+.term-ref{border-bottom:1px dotted var(--accent);text-decoration:none}
+.prereq{border-bottom:1px solid var(--rule);padding-bottom:1em;margin-bottom:.4em}
+
+/* --- uncertainty --- */
+.unsure{background:var(--warn-bg);border-bottom:2px dashed var(--warn-ln);padding:0 2px}
+.unclear-banner{background:var(--alert-bg);border-left:4px solid var(--alert-ln);padding:10px 14px;margin:1.2em 0;font-size:.95rem;border-radius:0 6px 6px 0}
+
+/* --- figures --- */
+figure{margin:1.8em 0;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{font-size:.87rem;color:var(--muted);margin-top:.7em;text-align:left;line-height:1.5}
+
+/* --- worked example --- */
+.worked{border:1px solid var(--accent);border-radius:10px;padding:4px 20px 14px;margin:1.8em 0;background:var(--accent-soft)}
+.worked h3{margin-top:1em;color:var(--accent)}
+.worked ol{padding-left:1.2em;margin:0}
+.worked li{margin:.4em 0}
+
+/* --- tables --- */
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:1.2em 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:600}
+td.srccol{font-size:.82rem;color:var(--muted);white-space:nowrap}
+tr.best td{background:var(--hi)}
+
+/* --- takeaways: who says so --- */
+#takeaways li{margin:.55em 0}
+.who{
+  display:inline-block;font-size:.66rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.6px;padding:2px 7px;border-radius:10px;margin-right:7px;
+  vertical-align:1px;border:1px solid var(--box-ln);background:var(--box);color:var(--muted);
+}
+.who[data-who="ours"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+
+/* --- misc --- */
+.tier{display:inline-block;font-size:.72rem;text-transform:uppercase;letter-spacing:.6px;
+  padding:3px 9px;border-radius:12px;background:var(--box);border:1px solid var(--box-ln);color:var(--muted)}
+#provenance{font-size:.9rem;color:var(--muted)}
+#provenance h2{color:var(--fg)}
+.tags li{margin:.45em 0}

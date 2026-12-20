@@ -4,26 +4,28 @@ A Claude Code skill that turns a research paper into a teaching-grade deep readi
 
 ## What you get
 
-Hand the skill a paper (link, arXiv ID, or title) and you get back a single Markdown file with:
+Hand the skill a paper (link, arXiv ID, or title) and you get back **one self-contained HTML file** — inline CSS and inline SVG, no external assets — with:
 
-- **TL;DR + contributions** — what the paper does in plain language; named baselines, datasets, and the actual headline numbers (`+4.2 mIoU on ADE20K`, not "improves performance").
-- **What matters, what doesn't** — a 30-second Pareto callout telling you which parts to read carefully, which to skim, and which are deprecated by later work.
-- **Prerequisites taught from first principles** — connected prose, not a list of definitions. Skips what you already know; teaches what's load-bearing.
-- **Method walkthrough that *teaches*** — opens with a jargon-free big-picture paragraph, then builds the idea up step by step ("we want X, but Y, so Z"), introducing equations with symbols decoded in words.
-- **Prior-work briefs inlined where they're needed** — when the paper says "we use DINOv2 features" and doesn't elaborate, you get the 4-sentence brief on what DINOv2 is and why this paper leans on it. This is the skill's main differentiator.
-- **Code highlights** — when the repo is accessible, what's actually in it; flagged paper↔code mismatches; explicit "Reviewed / Inferred / User-provided" access tier.
-- **Open questions and limitations** — what the paper doesn't answer.
+- **A two-sentence nutshell** — zero jargon: the broken thing and the fix, in words you could repeat to a colleague.
+- **Intuition in four beats** — background → what went wrong → what a fix would need → what they did and why it works. No term the authors coined may appear here.
+- **Two hand-built visuals** — a picture of the problem and a picture of the method, plus a worked example traced through with real shapes and numbers.
+- **A method walkthrough** where every step opens with a plain-words gist before the precise version.
+- **Every number with a source chip** (`Tbl 2`, `§4.3`) and every unverified claim visibly flagged.
+- **Judgment, not recap** — where the mechanism transfers, at least three limits (at least one the paper doesn't admit), and what is still open.
+- **Definitions on a shelf at the end**, linked from inline glosses, so the body reads without a wall of vocabulary up front.
 
-Target length: 2500–4000 words; ~15–20 minutes of reading.
+Target: 900–1,500 words of explanatory prose.
 
 ## Why it's different
 
-Most paper-summary tools give you a recap. This one is a *teaching document*. Two principles drive the design:
+Most paper-summary tools give you a recap. This one is a *teaching document* written for a competent engineer outside the subfield, ordered for a learner rather than for peer review: payoff first, background only where the next paragraph needs it.
 
-1. **Feynman Technique** — if you can't explain the idea simply, you don't understand it yet. The output reads like notes from a thoughtful senior PhD student who took the time to look up the things the paper assumed you already knew.
-2. **Pareto Principle** — 20% of the paper carries 80% of the value. The output spends most of its words there and explicitly tells you what the other 80% is.
+Two checks run before delivery:
 
-Under the hood, every reading is produced by a three-agent workflow: Producer A (Math & Method) and Producer B (Context & Code) work in parallel from non-overlapping lanes, then a QC agent re-verifies everything against the source paper and merges the two chunks into the final artifact. Anchoring is avoided; equations are double-checked; code-tier labels are honest.
+1. **A machine audit** (`scripts/audit_report.py`) — required sections, jargon leaking into the intuition, numbers missing from the claims ledger, vague source chips, flourish words, word count.
+2. **A cold-reader audit** — a subagent that sees only the HTML (never the paper) must be able to say what problem it solves, describe the method in three sentences, and find no unexplained term or uncheckable number.
+
+The HTML shell and stylesheet are owned by `scripts/build_report.py`, so a run writes only the content.
 
 ## Install
 
@@ -45,7 +47,7 @@ Then in Claude Code:
 /paper-reading https://arxiv.org/abs/1706.03762
 ```
 
-The skill will resolve the paper, ask one confirmation if needed, then produce `./attention-is-all-you-need-reading.md` (or similar slug) in your working directory.
+The skill will resolve the paper, ask one confirmation if needed, then produce `./attention_is_all_you_need.html` (or similar short name) in your working directory. On Claude.ai it writes to `/mnt/user-data/outputs/` instead.
 
 ## Quick start — try it on a paper you know
 
@@ -53,17 +55,16 @@ The skill will resolve the paper, ask one confirmation if needed, then produce `
 /paper-reading attention is all you need
 ```
 
-Or pass a link / arXiv ID / DOI directly. The skill triggers on any of: `/paper-reading <input>`, "read this paper deeply", "walk me through this paper", "study this paper with me", "help me understand this paper from scratch", "teach me this paper".
+Or pass a link / arXiv ID / DOI directly. The skill triggers on any of: `/paper-reading` followed by a link or title, "read this paper deeply", "walk me through this paper", "study this paper with me", "help me understand this paper from scratch", "teach me this paper".
 
-For papers outside ML/CS — theory, biology, economics, physics — the skill adapts tone (`Experiments and results` → `Theorems and proofs` for theory; `Code highlights` → `Data + code highlights` for empirical sciences). See `skills/paper-reading/references/edge-cases.md`.
+For papers outside ML/CS — theory, biology, economics, physics — the skill adapts section names (`Results` → `Theorems and proofs` for theory) and the worked example becomes the smallest concrete instance where the theorem bites.
 
 ## Customize
 
 The skill ships with sensible defaults but you can layer project-specific rules on top via your project's `CLAUDE.md`. Common overrides:
 
-- **Output path / filename pattern** — e.g. write to `./papers/<short-name>/reading.md` instead of a single file in cwd; create sibling `notes.md` and `questions.md` for personal annotation.
-- **Frontmatter** — add YAML frontmatter (e.g. tags, last-reviewed date) for note-taking apps that consume it.
-- **Length budget** — tighten or loosen the 2500–4000 word target.
+- **Output path / filename pattern** — e.g. write to `./papers/<short-name>/reading.html` instead of a single file in cwd.
+- **Length budget** — tighten or loosen the 900–1,500 word target.
 - **Discipline tone** — pin the skill to a specific field if you only read papers in one.
 
 The skill itself stays generic; your `CLAUDE.md` carries the personal layer. If you don't want any of this, the defaults work fine.
@@ -75,16 +76,20 @@ paper-reading/
 ├── README.md
 ├── LICENSE                     # MIT
 ├── CHANGELOG.md
-├── VERSION                     # 1.0.1
+├── VERSION                     # 2.0.0
 ├── skills/
 │   └── paper-reading/
 │       ├── SKILL.md            # the entry point
-│       └── references/
-│           ├── orchestration.md   # Producer A / Producer B / QC prompts
-│           ├── output-template.md # full output skeleton + writing style
-│           ├── math-rendering.md  # cross-renderer math delimiter rules
-│           └── edge-cases.md      # paywalled, off-arXiv, no-code, etc.
-└── examples/                   # worked examples on public papers
+│       ├── assets/report.css   # the report stylesheet (inlined by the builder)
+│       ├── references/
+│       │   ├── report-scaffold.md # section order + the pieces that carry the report
+│       │   ├── svg-patterns.md    # visual-form picker + inline SVG patterns
+│       │   └── audit.md           # auditor escape hatches
+│       └── scripts/
+│           ├── build_report.py    # wraps content in the HTML shell
+│           └── audit_report.py    # the validator
+└── examples/
+    └── v1/                     # a reading produced by v1.x (Markdown format)
 ```
 
 ## Who this is for
